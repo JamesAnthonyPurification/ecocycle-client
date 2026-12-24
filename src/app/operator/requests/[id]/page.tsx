@@ -93,7 +93,8 @@ export default function OperatorRequestPage({ params }: { params: Promise<{ id: 
           items: req!.items.map((i) => ({ itemId: i._id, actualWeight: Number(weights[i._id]) })),
           proofImage: proof,
           notes,
-          collectedAt: collectedAt === todayISO() ? new Date().toISOString() : collectedAt,
+          // Today: omit it so the server records the exact time with its own clock (the browser clock may be wrong)
+          ...(collectedAt === todayISO() ? {} : { collectedAt }),
         },
       });
       update(res.data);
