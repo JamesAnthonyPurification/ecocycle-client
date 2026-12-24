@@ -11,10 +11,12 @@ export const metadata: Metadata = { title: "Login" };
 export default async function LoginPage() {
   const session = await getServerSession();
   if (session) redirect(dashboardPath((session.user as { role?: string }).role));
+  // Show the Google button only when Google OAuth is configured on the server
+  const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
   return (
     <AuthShell title="Welcome back" subtitle="Log in to manage your pickups, payments and recycling reports.">
       <Suspense fallback={<div className="skeleton h-80 w-full" />}>
-        <LoginForm />
+        <LoginForm googleEnabled={googleEnabled} />
       </Suspense>
     </AuthShell>
   );

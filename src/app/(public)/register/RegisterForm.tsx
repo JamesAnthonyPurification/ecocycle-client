@@ -29,7 +29,7 @@ type Values = z.infer<typeof schema>;
 
 const safeRedirect = (r: string | null) => (r && r.startsWith("/") && !r.startsWith("//") ? r : null);
 
-export default function RegisterForm() {
+export default function RegisterForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const redirectTo = safeRedirect(params.get("redirect"));
@@ -110,8 +110,12 @@ export default function RegisterForm() {
           By registering you agree to our <Link href="/terms" className="link">Terms</Link> and <Link href="/privacy" className="link">Privacy Policy</Link>.
         </p>
       </form>
-      <div className="divider text-xs text-base-content/50">OR</div>
-      <GoogleButton redirect={redirectTo} />
+      {googleEnabled && (
+        <>
+          <div className="divider text-xs text-base-content/50">OR</div>
+          <GoogleButton redirect={redirectTo} />
+        </>
+      )}
       <p className="text-center text-sm text-base-content/70">
         Already have an account?{" "}
         <Link href="/login" className="font-semibold text-primary">

@@ -27,7 +27,7 @@ const DEMO = [
 /** Only allow same-site relative redirects. */
 const safeRedirect = (r: string | null) => (r && r.startsWith("/") && !r.startsWith("//") ? r : null);
 
-export default function LoginForm() {
+export default function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const redirectTo = safeRedirect(params.get("redirect"));
@@ -80,8 +80,12 @@ export default function LoginForm() {
         </button>
       </form>
 
-      <div className="divider text-xs text-base-content/50">OR</div>
-      <GoogleButton redirect={redirectTo} />
+      {googleEnabled && (
+        <>
+          <div className="divider text-xs text-base-content/50">OR</div>
+          <GoogleButton redirect={redirectTo} />
+        </>
+      )}
 
       <div className="rounded-xl border border-dashed border-base-300 p-3">
         <p className="mb-2 text-xs font-medium text-base-content/60">Demo accounts (click to fill)</p>
