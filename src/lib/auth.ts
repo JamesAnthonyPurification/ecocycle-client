@@ -3,14 +3,36 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { MongoClient, ObjectId } from "mongodb";
+import { MongoClient, ObjectId, type Db } from "mongodb";
 
 const baseURL = (process.env.BETTER_AUTH_URL || "http://localhost:3000").replace(/\/$/, "");
 
+const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017";
+const DB_NAME = process.env.DB_NAME || "ecocycle";
+
+// One shared client per server instance. If its first connection attempt fails (e.g. a network blip
+// while a serverless instance starts), the MongoDB driver closes it for good and every later query
+// fails with "Topology is closed". So we drop a closed client and create a fresh one on next use.
 const globalForMongo = globalThis as unknown as { _mongoClient?: MongoClient };
-const client = globalForMongo._mongoClient ?? new MongoClient(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017");
-if (process.env.NODE_ENV !== "production") globalForMongo._mongoClient = client;
-const db = client.db(process.env.DB_NAME || "ecocycle");
+function getClient(): MongoClient {
+  if (!globalForMongo._mongoClient) {
+    const client = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 10_000 });
+    client.on("topologyClosed", () => {
+      if (globalForMongo._mongoClient === client) globalForMongo._mongoClient = undefined;
+    });
+    globalForMongo._mongoClient = client;
+  }
+  return globalForMongo._mongoClient;
+}
+
+// Always resolves collections on the current (healthy) client.
+const db = new Proxy({} as Db, {
+  get(_target, prop) {
+    const real = getClient().db(DB_NAME);
+    const value = Reflect.get(real, prop, real);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
 
 const PHONE_RX = /^\+?[0-9\s-]{8,16}$/;
 
@@ -20,7 +42,7 @@ export const auth = betterAuth({
   baseURL,
   secret: process.env.BETTER_AUTH_SECRET,
   // transaction:false keeps it compatible with standalone MongoDB as well as Atlas replica sets
-  database: mongodbAdapter(db, { client, transaction: false }),
+  database: mongodbAdapter(db, { transaction: false }),
   trustedOrigins: [baseURL],
   rateLimit: {
     enabled: true,
