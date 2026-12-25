@@ -19,9 +19,9 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 const DEMO = [
-  { label: "Customer", email: "customer@ecocycle.com", password: "Customer@123" },
-  { label: "Operator", email: "operator@ecocycle.com", password: "Operator@123" },
-  { label: "Admin", email: "admin@ecocycle.com", password: "Admin@12345" },
+  { label: "Customer", email: "customer@ecocycle.com", password: "EcoCustomer#2026Go" },
+  { label: "Operator", email: "operator@ecocycle.com", password: "EcoOperator#2026Go" },
+  { label: "Admin", email: "admin@ecocycle.com", password: "EcoAdmin#2026Go" },
 ];
 
 /** Only allow same-site relative redirects. */
