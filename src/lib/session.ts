@@ -5,9 +5,13 @@ import { auth } from "./auth";
 import { dashboardPath, type Role } from "./utils";
 
 export async function getServerSession() {
+  // Read the request headers OUTSIDE the try/catch: Next.js uses this call to mark the page as
+  // per-request (dynamic). Swallowing it would bake a logged-out redirect into a prerendered page.
+  const requestHeaders = await headers();
   try {
-    return await auth.api.getSession({ headers: await headers() });
-  } catch {
+    return await auth.api.getSession({ headers: requestHeaders });
+  } catch (err) {
+    console.error("[session] getSession failed:", err);
     return null;
   }
 }
